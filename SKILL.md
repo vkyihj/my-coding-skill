@@ -78,8 +78,11 @@ bash scripts/check-structure.sh
 # 按 Git 边界 §0.2 生成暂存汇报（只读；参数为目标仓库，默认当前目录）
 bash scripts/stage-report.sh [repo-path]
 
-# 把本技能装到目标 skills 目录（参数为该目录；不复制 .git/ 与 tmp/）
-bash scripts/install.sh <skills-dir>
+# 把本技能装到目标 skills 目录（已存在且有差异时需 --force）
+bash scripts/install.sh [--force] <skills-dir>
+
+# 回归自测：校验负例、暂存汇报、安装与覆盖保护（夹具建在 ./tmp/）
+bash scripts/selftest.sh
 ```
 
 ## 不适用

@@ -20,6 +20,16 @@ test -w "$HOME" && echo "HOME 可写"
 test -w /storage/emulated/0 && echo "共享存储可写"
 ```
 
+### 共享存储上的已知噪声（实测）
+
+`/storage/emulated/0` 这类 FUSE 分区有三类「看着像失败」的输出：
+
+| 现象 | 真实结果 | 怎么处理 |
+|---|---|---|
+| `sed -i` 打印 `preserving permissions … Operation not permitted` | exit 0，修改已生效 | 当噪声；判断成败看文件内容，不看 stderr |
+| `chmod +x` 返回 exit 1，权限位不变（恒为 `0660 root:everybody`） | 可执行位设不上 | 不依赖可执行位，一律 `bash script.sh` 调用 |
+| `git init` 打印 `Cannot protect .git/config …` | exit 0，add / commit 正常 | 可正常使用，但别把密钥放进该仓库 |
+
 ## 4.2 包管理
 
 - 默认 `pkg`（底层 apt）。

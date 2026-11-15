@@ -28,6 +28,7 @@
 ├── scripts/
 │   ├── check-structure.sh       # 校验结构：引用、孤儿文件、围栏、交叉引用（只读）
 │   ├── install.sh               # 装到目标 skills 目录
+│   ├── selftest.sh              # 回归自测：校验负例、暂存汇报、安装
 │   └── stage-report.sh          # 生成 §0.2 规定的暂存汇报（只读）
 ├── examples/
 │   └── walkthrough.md           # 一轮完整流程示例
@@ -44,6 +45,8 @@ bash scripts/install.sh <skills-dir>
 
 `<skills-dir>` 填 Kelivo 的 skills 目录（以客户端实际路径为准）。装完位于
 `<skills-dir>/termux-engineer/`；脚本不复制 `.git/` 与 `tmp/`，装完自动跑一次结构自检。
+
+目标已存在且有差异时脚本拒绝写入并列出差异项，确认覆盖加 `--force`。
 
 手动安装等价于把 `SKILL.md`、`README.md`、`.gitignore` 与 `references/`、`assets/`、
 `scripts/`、`examples/` 复制到 `<skills-dir>/termux-engineer/`。
@@ -85,13 +88,14 @@ bash scripts/install.sh <skills-dir>
 | §8 风格 | `references/style.md` |
 
 原稿 `tmp/prompt.md` 保留在本地，不纳入 Git。拆分只做结构化：条款编号保留，规则
-未删改；新增的是模板、示例与三个脚本。
+未删改；新增的是模板、示例与四个脚本。
 
 ## 维护
 
 ```bash
 bash scripts/check-structure.sh   # 结构自检：frontmatter、引用、孤儿、围栏、交叉引用、编码
 bash scripts/stage-report.sh      # 输出暂存汇报（参数为目标仓库，默认当前目录）
+bash scripts/selftest.sh          # 回归自测：负例、暂存汇报、安装与覆盖保护
 bash scripts/install.sh <dir>     # 安装到目标 skills 目录
 ```
 
