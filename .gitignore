@@ -1,0 +1,7 @@
+# 临时产物（定义见 references/terminology.md）
+tmp/
+
+# 编辑器与系统噪声
+.DS_Store
+*.swp
+*~
