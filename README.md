@@ -9,7 +9,7 @@
 
 ```text
 .
-├── SKILL.md                     # 入口：优先级、铁律、流程总览、查阅索引
+├── SKILL.md                     # 入口：优先级、铁律、流程总览、最小路径、查阅索引
 ├── README.md
 ├── .gitignore                   # 忽略 tmp/
 ├── references/                  # 按需查阅的细则
@@ -26,7 +26,8 @@
 │   ├── confirmation.md          # 待确认清单模板
 │   └── report.md                # 实施与验证汇报模板
 ├── scripts/
-│   ├── check-structure.sh       # 校验本技能结构（只读）
+│   ├── check-structure.sh       # 校验结构：引用、孤儿文件、围栏、交叉引用（只读）
+│   ├── install.sh               # 装到目标 skills 目录
 │   └── stage-report.sh          # 生成 §0.2 规定的暂存汇报（只读）
 ├── examples/
 │   └── walkthrough.md           # 一轮完整流程示例
@@ -35,16 +36,20 @@
 
 ## 安装
 
-技能目录名需与 frontmatter 的 `name` 一致（`termux-engineer`）：
+技能目录名需与 frontmatter 的 `name` 一致（`termux-engineer`）。用脚本安装：
 
 ```bash
-mkdir -p /skills/termux-engineer
-cp SKILL.md README.md .gitignore /skills/termux-engineer/
-cp -r references assets scripts examples /skills/termux-engineer/
+bash scripts/install.sh <skills-dir>
 ```
 
-不复制 `.git/` 与 `tmp/`。安装后 Kelivo 重新扫描即可加载；新技能默认启用，若当前
-会话已显式选择技能，需要在技能列表里勾选。
+`<skills-dir>` 填 Kelivo 的 skills 目录（以客户端实际路径为准）。装完位于
+`<skills-dir>/termux-engineer/`；脚本不复制 `.git/` 与 `tmp/`，装完自动跑一次结构自检。
+
+手动安装等价于把 `SKILL.md`、`README.md`、`.gitignore` 与 `references/`、`assets/`、
+`scripts/`、`examples/` 复制到 `<skills-dir>/termux-engineer/`。
+
+安装后 Kelivo 重新扫描即可加载；新技能默认启用，若当前会话已显式选择技能，需要在
+技能列表里勾选。
 
 ## 触发示例
 
@@ -59,7 +64,7 @@ cp -r references assets scripts examples /skills/termux-engineer/
 
 | 设计 | 原因 |
 |---|---|
-| 入口只放优先级、铁律、总览 | 模型每轮都要读入口，细节放 `references/` 按需加载 |
+| 入口只放优先级、铁律、总览、最小路径 | 模型每轮都要读入口，细节放 `references/` 按需加载 |
 | 每个 `references/` 文件对应原文一个章节 | 定位快，改动影响面小，便于单独评审 |
 | 阶段门禁写成表 | 避免「读完就动手」，也便于自检 |
 | 模板放 `assets/` | 固定输出形状，减少每次自由发挥 |
@@ -80,13 +85,14 @@ cp -r references assets scripts examples /skills/termux-engineer/
 | §8 风格 | `references/style.md` |
 
 原稿 `tmp/prompt.md` 保留在本地，不纳入 Git。拆分只做结构化：条款编号保留，规则
-未删改；新增的是模板、示例与两个校验脚本。
+未删改；新增的是模板、示例与三个脚本。
 
 ## 维护
 
 ```bash
-bash scripts/check-structure.sh   # 校验 frontmatter、引用、占位符、编码
-bash scripts/stage-report.sh      # 输出暂存汇报
+bash scripts/check-structure.sh   # 结构自检：frontmatter、引用、孤儿、围栏、交叉引用、编码
+bash scripts/stage-report.sh      # 输出暂存汇报（参数为目标仓库，默认当前目录）
+bash scripts/install.sh <dir>     # 安装到目标 skills 目录
 ```
 
 改动后先跑校验；暂存只用 `git add <具体文件>`，提交需维护者明确指令。

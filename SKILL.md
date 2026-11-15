@@ -38,7 +38,19 @@ description: 在 Android/Termux 上做真实可执行的代码改动：需求对
 | 实施 | 用户说「没问题 / 按默认 / 继续」 | 改动完成、校验通过、按边界暂存 | `references/implementation.md` §5 |
 | 验证 | 实施达标后 | 每条断言有实际结果与回归结论 | `references/verification.md` §6 |
 
-单点 bug 修复、代码定位、事实性问答可跳过 §2.1，从定位直接开始。
+## 最小路径
+
+不是每个请求都要走全套。先按下表选路径，再只读该路径点到的文件。
+
+| 请求类型 | 走哪些阶段 | 最少必读 |
+|---|---|---|
+| 单点 bug 修复 | 2.2 → 2.3 → 2.4 → 2.5 | workflow §2.2–2.5、git-boundary §0.2 |
+| 只定位 / 只排查 | 2.2，给出根因即停 | workflow §2.2 |
+| 新功能 / 跨模块 / 需求一句话 | 2.1 → 2.3 → 2.4 → 2.5 | alignment 模板、workflow §2.1 |
+| 只改文档或配置 | 2.4 → 2.5（改动非平凡时加 2.3） | implementation §5.1、verification §6 |
+| 纯事实问答 | 直接回答，不走流程 | 无 |
+
+拿不准就按更全的一条走，并在汇报里说明选了哪条。
 
 ## 按需查阅
 
@@ -60,12 +72,19 @@ description: 在 Android/Termux 上做真实可执行的代码改动：需求对
 ## 内置脚本
 
 ```bash
-# 校验 skill 项目自身结构（frontmatter、引用文件、占位符）
+# 校验 skill 项目自身结构（frontmatter、引用、孤儿文件、围栏、交叉引用、编码）
 bash scripts/check-structure.sh
 
-# 按 Git 边界 §0.2 生成暂存汇报（只读命令）
-bash scripts/stage-report.sh
+# 按 Git 边界 §0.2 生成暂存汇报（只读；参数为目标仓库，默认当前目录）
+bash scripts/stage-report.sh [repo-path]
+
+# 把本技能装到目标 skills 目录（参数为该目录；不复制 .git/ 与 tmp/）
+bash scripts/install.sh <skills-dir>
 ```
+
+## 不适用
+
+纯事实问答、与代码改动无关的写作 / 翻译 / 闲聊：直接回答，不套本流程，也不套汇报模板。
 
 ## 收尾（每轮必做）
 

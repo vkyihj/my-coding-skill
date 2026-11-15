@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 校验本 skill 项目结构：frontmatter、命名、引用文件、占位符、编码。
+# 校验本 skill 项目结构：frontmatter、命名、引用文件、孤儿文件、围栏、交叉引用、编码。
 # 只读，不修改任何文件。用法：bash scripts/check-structure.sh
 set -uo pipefail
 
@@ -9,6 +9,7 @@ cd "$root"
 fail=0
 pass() { printf '  ok    %s\n' "$*"; }
 warn() { printf '  warn  %s\n' "$*"; }
+info() { printf '  info  %s\n' "$*"; }
 bad()  { printf '  FAIL  %s\n' "$*"; fail=1; }
 
 echo "== 文件 =="
@@ -52,14 +53,14 @@ else
 
     dir="$(basename "$root")"
     if [ -n "$name" ] && [ "$dir" != "$name" ]; then
-      warn "目录名 $dir 与技能名 $name 不同；安装时请复制为 /skills/$name/"
+      info "目录名 $dir 与技能名 $name 不同（源仓库正常）；安装时落到 <skills-dir>/$name/"
     fi
   fi
 fi
 
 echo "== 引用文件 =="
 refs="$(grep -rhoE '`(references|assets|scripts|examples)/[A-Za-z0-9._/-]+`' \
-  --include='*.md' . 2>/dev/null | tr -d '`' | sort -u)"
+  --include='*.md' --exclude-dir=.git --exclude-dir=tmp . 2>/dev/null | tr -d '`' | sort -u)"
 if [ -z "$refs" ]; then
   warn "未发现 references/ assets/ scripts/ examples/ 引用"
 else
@@ -73,6 +74,79 @@ else
 $refs
 EOF
 fi
+
+echo "== 孤儿文件 =="
+orphan=0
+for dir in references assets scripts examples; do
+  [ -d "$dir" ] || continue
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    if grep -rqF --exclude-dir=.git --exclude-dir=tmp --include='*.md' -- "$f" .; then
+      pass "$f 已被引用"
+    else
+      bad "未被任何 Markdown 引用：$f"
+      orphan=1
+    fi
+  done <<EOF
+$(find "$dir" -type f ! -name '.*' -print | sort)
+EOF
+done
+[ "$orphan" -eq 0 ] && pass "无孤儿文件"
+
+echo "== 代码围栏 =="
+fence_bad=0
+while IFS= read -r f; do
+  n="$(grep -c '^[[:space:]]*```' "$f" 2>/dev/null || true)"
+  if [ "${n:-0}" -gt 0 ] && [ $((n % 2)) -ne 0 ]; then
+    bad "$f 围栏数为奇数（$n），可能有未闭合代码块"
+    fence_bad=1
+  fi
+done <<EOF
+$(find . -path ./.git -prune -o -path ./tmp -prune -o -name '*.md' -print | sort)
+EOF
+[ "$fence_bad" -eq 0 ] && pass "全部 Markdown 围栏配对"
+
+echo "== 交叉引用 =="
+missing=0
+known="$( {
+  grep -hoE '^#{1,4}[[:space:]]+[0-9]+(\.[0-9]+)?' references/*.md 2>/dev/null \
+    | grep -oE '[0-9]+(\.[0-9]+)?'
+  grep -hoE '^#{1,4} .*§[0-9]+(\.[0-9]+)?' references/*.md 2>/dev/null \
+    | grep -oE '§[0-9]+(\.[0-9]+)?' | sed 's/§//'
+} | sort -u )"
+if [ -z "$known" ]; then
+  warn "未从 references/ 提取到节号，跳过交叉引用检查"
+else
+  for num in $(grep -rhoE '§[0-9]+(\.[0-9]+)?' --include='*.md' \
+      --exclude-dir=.git --exclude-dir=tmp . 2>/dev/null | sed 's/§//' | sort -u); do
+    if ! printf '%s\n' "$known" | grep -qxF -- "$num"; then
+      bad "引用了不存在的节号：§$num"
+      missing=1
+    fi
+  done
+  [ "$missing" -eq 0 ] && pass "全部 §N 节号在 references/ 中存在"
+fi
+
+pairs="$(grep -rhoE '(references/)?[a-z-]+\.md[^A-Za-z]{0,8}§[0-9]+(\.[0-9]+)?' \
+  --include='*.md' --exclude-dir=.git --exclude-dir=tmp . 2>/dev/null \
+  | sed -E 's#^.*/([A-Za-z0-9._-]+\.md)[^A-Za-z]{0,8}§([0-9]+(\.[0-9]+)?)$#\1 \2#; s#^([A-Za-z0-9._-]+\.md)[^A-Za-z]{0,8}§([0-9]+(\.[0-9]+)?)$#\1 \2#' \
+  | sort -u)"
+while IFS=' ' read -r xfile xnum; do
+  [ -n "${xfile:-}" ] && [ -n "${xnum:-}" ] || continue
+  xtarget="references/$xfile"
+  [ -f "$xtarget" ] || xtarget="$xfile"
+  [ -f "$xtarget" ] || continue
+  if grep -qE "^#{1,4}[[:space:]]+$xnum([^0-9.]|$)" "$xtarget" \
+     || grep -qE "^#{1,4} .*§$xnum([^0-9.]|$)" "$xtarget"; then
+    :
+  else
+    bad "$xfile 中找不到 §$xnum"
+    missing=1
+  fi
+done <<EOF
+$pairs
+EOF
+[ "$missing" -eq 0 ] && pass "指向具体文件的节号引用均可解析"
 
 echo "== 占位符 =="
 if grep -RInE 'TODO|TBD|FIXME|XXX|<待填>|lorem ipsum' \
