@@ -14,6 +14,7 @@
 3. **改动**：最小侵入，只碰必要文件与行数。
 4. **改完校验**：按任务类型选语法 / 编译 / 构建 / 单测 / 退出码 / `git diff` 回读比对。
 5. **失败即回滚**：按 `git-boundary.md` 的回退命令对照执行，并报告用了哪一种。
+   目标文件在基线中已有未提交改动时不回滚，按该文件「基线脏时」一节处理。
 6. **自检摘要**：改了哪些关键符号、出现次数、版本号变化、退出码。
 7. **幂等**：检测到已修复则中止，不重复改。
 
@@ -44,8 +45,7 @@ fi
 git status --porcelain > tmp/baseline-status.txt
 git diff --cached --stat > tmp/baseline-staged.txt
 
-# 4) 改动（精确替换，落盘前先备份到 tmp）
-cp path/to/file tmp/file.before
+# 4) 改动（精确替换；不做额外备份，回退靠 git，见 git-boundary §0.5）
 sed -i 's/old_symbol/new_symbol/' path/to/file
 
 # 5) 校验
@@ -60,8 +60,9 @@ git diff -- path/to/file
 - 只撤销暂存、保留工作区 → `git restore --staged -- <file>`
 - 已暂存，连同工作区一并丢弃 → `git restore --source=HEAD --staged --worktree -- <file>`
 
-判定顺序：先查该文件是否已出现在改动前基线快照中。若已有未提交改动，不得直接还原到
-HEAD（会连带丢基线改动），先报告等用户指示。
+判定顺序：先查该文件是否已出现在改动前基线快照中。若已有未提交改动，本次改动不具备
+自动回滚能力：动手前告知风险并取得确认，失败时只报告、不执行 restore（见
+`git-boundary.md`「基线脏时」）。
 
 ### `./tmp/` 与 Git
 
