@@ -71,8 +71,8 @@ description: 在 Android/Termux 上做真实可执行的代码改动：需求对
 | `references/workflow.md` | 开始一轮任务、判断当前处在哪个阶段 |
 | `references/terminology.md` | 术语有歧义时（最小侵入、最小惊讶、临时文件、对外动作…） |
 | `references/platform.md` | 涉及安装、系统目录、Termux:API 设备能力 |
-| `references/implementation.md` | 真正动手改文件、写可重复执行的修复脚本 |
-| `references/verification.md` | 写断言、跑回归、失败止损 |
+| `references/implementation.md` | 真正动手改文件、写可重复执行的修复脚本、防复发 |
+| `references/verification.md` | 写断言、对抗式验证、真实路径、跑回归、失败止损 |
 | `references/style.md` | 每轮收尾自检 |
 | `assets/templates/alignment.md` | 输出需求对齐结果 |
 | `assets/templates/confirmation.md` | 输出待确认清单 |
