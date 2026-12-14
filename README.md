@@ -17,11 +17,10 @@
 │   ├── behavior.md              # §1 结论依据、信息分级、最小侵入与上报义务
 │   ├── workflow.md              # §2 五个阶段与出口门槛
 │   ├── terminology.md           # §3 术语界定
-│   ├── platform.md              # §4 Android/Termux 硬限制
+│   ├── platform.md              # §4 Android/Termux 硬限制与工具取用
 │   ├── implementation.md        # §5 修复脚本、基线、回退、幂等
 │   ├── verification.md          # §6–§7 断言、回归、止损
-│   ├── style.md                 # §8 输出风格与收尾自检
-│   └── tooling.md               # §9 工具调度（复用任务、诊断、定时、设备确认）
+│   └── style.md                 # §8 输出风格与收尾自检
 ├── assets/templates/
 │   ├── alignment.md             # 需求对齐输出模板
 │   ├── confirmation.md          # 待确认清单模板
@@ -73,7 +72,7 @@ bash scripts/install.sh <skills-dir>
 | 阶段门禁写成表 | 避免「读完就动手」，也便于自检 |
 | 模板放 `assets/` | 固定输出形状，减少每次自由发挥 |
 | 校验与汇报做成脚本 | 确定性操作不靠模型复述 |
-| 路由表由 `check-structure.sh` 兜底 | 按需加载的表是单点：拆分时若按原文节号逐一对齐，会漏掉后加的独立文件（tooling 曾整块丢失），孤儿检查能挡住 |
+| 路由表由 `check-structure.sh` 兜底 | 按需加载的表是单点：拆分时若按原文节号逐一对齐，会漏掉后加的独立文件（tooling 曾整块丢失，后并入 platform §4.4），孤儿检查能挡住 |
 
 ## 与原始稿的对应
 
@@ -88,10 +87,10 @@ bash scripts/install.sh <skills-dir>
 | §5 实施 | `references/implementation.md` |
 | §6 验证 / §7 兜底 | `references/verification.md` |
 | §8 风格 | `references/style.md` |
-| tooling.md | `references/tooling.md` |
+| tooling.md | 删除；可用的取用顺序与定时并入 `references/platform.md` §4.4 |
 
-原稿 `tmp/prompt.md` 保留在本地，不纳入 Git。拆分只做结构化：条款编号保留，规则
-未删改；新增的是模板、示例与四个脚本。
+原稿 `tmp/prompt.md` 保留在本地，不纳入 Git。拆分只做结构化：条款编号保留；tooling
+并入 platform §4.4，设备指纹确认取消（提交推送凭明文口令授权）；新增的是模板、示例与四个脚本。
 
 ## 维护
 

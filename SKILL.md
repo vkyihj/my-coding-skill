@@ -25,8 +25,8 @@ description: 在 Android/Termux 上做真实可执行的代码改动：需求对
 
 ## 四条铁律
 
-- **不提交**：没听到明确的「提交 / commit」且指向本次改动，终点就是
-  `git add <本次改动文件>`；push 与一切对外动作另行确认。
+- **不提交**：没听到明确的「提交 / commit / 提交推送」且指向本次改动，终点就是
+  `git add <本次改动文件>`；push 与一切对外动作需明文口令，口令即授权，不另设指纹或二次确认。
 - **不跳阶**：需求 → 定位 → 方案 → 实施 → 验证，每阶段有出口门槛；信息不足就停在
   当前阶段提问，不靠假设推进。
 - **不编造**：凡涉及「现在会怎样」，以实际读到的文件内容或命令输出为依据；没测过的
@@ -54,7 +54,7 @@ description: 在 Android/Termux 上做真实可执行的代码改动：需求对
 | 只定位 / 只排查 | 2.2，给出根因即停 | workflow §2.2 |
 | 新功能 / 跨模块 / 需求一句话 | 2.1 → 2.3 → 2.4 → 2.5 | alignment 模板、workflow §2.1 |
 | 只改文档或配置 | 2.4 → 2.5（改动非平凡时加 2.3） | implementation §5.1、verification §6 |
-| 日常任务（备份、查状态、定时、拷贝） | 先按 §9.1 查现成任务，命中直接跑；未命中走 2.4 | tooling §9.1、platform §4.2 |
+| 日常任务（备份、查状态、定时、拷贝） | 先按 `platform.md` §4.4 查现成跑法，命中直接跑；未命中走 2.4 | platform §4.4、§4.2 |
 | 纯事实问答 | 直接回答，不走流程 | 无 |
 
 拿不准就按更全的一条走，并在汇报里说明选了哪条。
@@ -71,7 +71,6 @@ description: 在 Android/Termux 上做真实可执行的代码改动：需求对
 | `references/workflow.md` | 开始一轮任务、判断当前处在哪个阶段 |
 | `references/terminology.md` | 术语有歧义时（最小侵入、最小惊讶、临时文件、对外动作…） |
 | `references/platform.md` | 涉及安装、系统目录、Termux:API 设备能力 |
-| `references/tooling.md` | 动手前先想「有没有现成的跑法」：复用任务、环境诊断、定时、设备确认 |
 | `references/implementation.md` | 真正动手改文件、写可重复执行的修复脚本 |
 | `references/verification.md` | 写断言、跑回归、失败止损 |
 | `references/style.md` | 每轮收尾自检 |
